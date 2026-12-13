@@ -78,6 +78,8 @@ static void connectWifi() {
 
 void setup() {
   Serial.begin(115200);
+  // USB natif : on laisse 2 s au moniteur série pour se connecter
+  for (uint32_t t = millis(); !Serial && millis() - t < 2000;) delay(10);
 
   FastLED.addLeds<CHIPSET, LED_PIN, COLOR_ORDER>(leds, NUM_LEDS).setCorrection(Halogen);
   FastLED.setMaxPowerInVoltsAndMilliamps(LED_VOLTS, LED_MAX_MA);
@@ -125,4 +127,14 @@ void loop() {
   ArduinoOTA.handle();
   mqtt.loop();
   if (gOn) effectsLoop();
+
+  // Diagnostic toutes les 5 s (visible avec `pio device monitor`)
+  static uint32_t lastLog = 0;
+  if (millis() - lastLog > 5000) {
+    lastLog = millis();
+    Serial.printf("[pixelamp] wifi=%s ip=%s mqtt=%s on=%d fx=%d bri=%d\n",
+                  WiFi.status() == WL_CONNECTED ? "OK" : "KO",
+                  WiFi.localIP().toString().c_str(),
+                  mqtt.isConnected() ? "OK" : "KO", gOn, gFx, gBri);
+  }
 }
