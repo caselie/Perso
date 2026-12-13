@@ -44,7 +44,7 @@ selon ton alim : FastLED réduit la luminosité pour ne pas la dépasser.
 - Plus aucun `delay()` : tout est cadencé par `millis()`, le MQTT reste réactif.
 - Éteindre = matrice effacée (avant, `nothing()` laissait la dernière image allumée).
 - Sprites inutilisés supprimés (3 fantômes, R2D2, testSprite) ; flash d'explosion non bloquant.
-- Wi-Fi : puissance d'émission réduite sur C3 Super Mini (évite les déconnexions des clones à antenne céramique).
+- Wi-Fi : sur C3 Super Mini, puissance d'émission réduite (`-DLOW_TX_POWER`, nécessaire sur beaucoup de clones qui n'accrochent pas le Wi-Fi à pleine puissance) et économie d'énergie Wi-Fi désactivée (évite les coupures MQTT).
 
 ## Réglages utiles
 
