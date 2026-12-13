@@ -66,8 +66,9 @@ static void connectWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-#ifdef CONFIG_IDF_TARGET_ESP32C3
-  // Les ESP32-C3 Super Mini ont souvent une antenne qui décroche à pleine puissance
+  WiFi.setSleep(false);   // pas d'économie d'énergie Wi-Fi : évite les coupures MQTT
+#ifdef LOW_TX_POWER
+  // À activer (-DLOW_TX_POWER) seulement si ta carte décroche à pleine puissance
   WiFi.setTxPower(WIFI_POWER_8_5dBm);
 #endif
   // La lampe fonctionne même sans réseau : on n'attend que 15 s
@@ -103,13 +104,13 @@ void setup() {
   device.setModel("Matrice 16x8 ESP32");
   device.setSoftwareVersion("1.0.0");
 
-  light.setName("PixelAmp");
+  light.setName("Lumière");
   light.setCurrentState(gOn);
   light.setCurrentBrightness(gBri);
   light.onStateCommand(onLightState);
   light.onBrightnessCommand(onLightBrightness);
 
-  effectSelectEntity.setName("PixelAmp effet");
+  effectSelectEntity.setName("Effet");
   effectSelectEntity.setIcon("mdi:led-strip-variant");
   effectSelectEntity.setOptions(EFFECT_OPTIONS);
   effectSelectEntity.setCurrentState(gFx);
@@ -132,8 +133,9 @@ void loop() {
   static uint32_t lastLog = 0;
   if (millis() - lastLog > 5000) {
     lastLog = millis();
-    Serial.printf("[pixelamp] wifi=%s ip=%s mqtt=%s on=%d fx=%d bri=%d\n",
+    Serial.printf("[pixelamp] wifi=%s rssi=%ddBm ip=%s mqtt=%s on=%d fx=%d bri=%d\n",
                   WiFi.status() == WL_CONNECTED ? "OK" : "KO",
+                  WiFi.RSSI(),
                   WiFi.localIP().toString().c_str(),
                   mqtt.isConnected() ? "OK" : "KO", gOn, gFx, gBri);
   }
